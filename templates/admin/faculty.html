@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Faculty Management - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span><strong>Outcome Analysis</strong> | Admin</span>
+    <div class="nav-links">
+        <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('faculty_management') }}" class="active">Manage Faculty</a>
+        <a href="{{ url_for('department_management') }}">Manage Departments</a>
+        <a href="{{ url_for('po_management') }}">Manage PO</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">Faculty Management</h1>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in faculty_list %}
+                    <tr>
+                        <td>{{ f.name }}</td>
+                        <td>{{ f.email }}</td>
+                        <td>{{ f.department.name if f.department else '-' }}</td>
+                        <td><span class="badge badge-{{ 'active' if f.is_active else 'inactive' }}">{{ 'Active' if f.is_active else 'Inactive' }}</span></td>
+                        <td>
+                            <form method="POST" style="display:inline;">
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="user_id" value="{{ f.id }}">
+                                <button type="submit" class="btn btn-sm btn-secondary">{{ 'Deactivate' if f.is_active else 'Activate' }}</button>
+                            </form>
+                            <form method="POST" style="display:inline;" class="assign-form">
+                                <input type="hidden" name="action" value="assign_dept">
+                                <input type="hidden" name="user_id" value="{{ f.id }}">
+                                <select name="department_id" onchange="this.form.submit()">
+                                    <option value="">Assign Dept</option>
+                                    {% for d in departments %}
+                                    <option value="{{ d.id }}" {% if f.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No faculty registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

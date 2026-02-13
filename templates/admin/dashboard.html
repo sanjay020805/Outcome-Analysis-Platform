@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span class="nav-brand"><strong>Outcome Analysis</strong> | Admin</span>
+    <div class="nav-links">
+        <a href="{{ url_for('admin_dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('faculty_management') }}">Manage Faculty</a>
+        <a href="{{ url_for('department_management') }}">Manage Departments</a>
+        <a href="{{ url_for('po_management') }}">Manage PO</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="welcome-text">Welcome, {{ current_user.name }}. Use the navigation menu or quick actions below.</p>
+
+    <section class="kpi-section">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-value">{{ total_faculty }}</span>
+                <span class="kpi-label">Total Faculty</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-value">{{ total_departments }}</span>
+                <span class="kpi-label">Total Departments</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-value">{{ total_courses }}</span>
+                <span class="kpi-label">Total Courses</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-value">{{ avg_po_attainment }}%</span>
+                <span class="kpi-label">Avg PO Attainment</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick-actions-section card">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="quick-actions-grid">
+            <a href="{{ url_for('department_management') }}" class="quick-action-btn">Add Department</a>
+            <a href="{{ url_for('po_management') }}" class="quick-action-btn">Add Program Outcome</a>
+            <a href="{{ url_for('faculty_management') }}" class="quick-action-btn">Manage Faculty</a>
+            <a href="{{ url_for('analytics') }}" class="quick-action-btn">View Analytics</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">PO-wise Attainment (Overview)</h2>
+        <div class="mini-chart-container">
+            <canvas id="adminPoChart"></canvas>
+        </div>
+        {% if not po_chart_data %}
+        <p class="chart-empty-msg">No PO attainment data yet. Add courses, COs, mappings, and marks to see analytics.</p>
+        {% endif %}
+    </section>
+</main>
+{% if po_chart_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = {{ po_chart_data | tojson | safe }};
+    if (Object.keys(data).length && document.getElementById('adminPoChart')) {
+        new Chart(document.getElementById('adminPoChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'PO Attainment %',
+                    data: Object.values(data),
+                    backgroundColor: 'rgba(37, 99, 235, 0.6)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Login - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1>Outcome Analysis Platform</h1>
+        <p class="subtitle">Sign in to your account</p>
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <div class="form-group">
+                <label for="email">Email / Username</label>
+                <input type="email" id="email" name="email" required placeholder="admin@outcome.com" autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+        <p class="auth-footer">New faculty? <a href="{{ url_for('register') }}">Register here</a></p>
+    </div>
+</div>
+{% endblock %}

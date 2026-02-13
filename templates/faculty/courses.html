@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Course Management - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span><strong>Outcome Analysis</strong> | Faculty</span>
+    <div class="nav-links">
+        <a href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('course_management') }}" class="active">Course Management</a>
+        <a href="{{ url_for('co_management') }}">CO Management</a>
+        <a href="{{ url_for('co_po_mapping') }}">CO–PO Mapping</a>
+        <a href="{{ url_for('marks_entry') }}">Assessment & Marks</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">Course Management</h1>
+    <div class="card">
+        <h3>Add Course</h3>
+        <form method="POST" class="form-row">
+            <div class="form-group">
+                <label for="code">Course Code</label>
+                <input type="text" id="code" name="code" required placeholder="e.g. CS101">
+            </div>
+            <div class="form-group" style="flex:2;">
+                <label for="name">Course Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g. Programming I">
+            </div>
+            <div class="form-group">
+                <label for="semester">Semester</label>
+                <input type="number" id="semester" name="semester" required min="1" max="10" placeholder="1">
+            </div>
+            <div class="form-group" style="flex:0;">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Add Course</button>
+            </div>
+        </form>
+    </div>
+    <div class="card">
+        <h3>Assigned Courses</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Semester</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in courses %}
+                    <tr>
+                        <td>{{ c.code }}</td>
+                        <td>{{ c.name }}</td>
+                        <td>{{ c.semester }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">No courses yet. Add one above.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

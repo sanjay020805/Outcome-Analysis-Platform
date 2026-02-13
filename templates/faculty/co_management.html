@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}CO Management - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span><strong>Outcome Analysis</strong> | Faculty</span>
+    <div class="nav-links">
+        <a href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('course_management') }}">Course Management</a>
+        <a href="{{ url_for('co_management') }}" class="active">CO Management</a>
+        <a href="{{ url_for('co_po_mapping') }}">CO–PO Mapping</a>
+        <a href="{{ url_for('marks_entry') }}">Assessment & Marks</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">Course Outcome (CO) Management</h1>
+    <div class="filter-bar">
+        <form method="GET" style="display:flex;gap:0.5rem;align-items:center;">
+            <label for="course_id">Select Course:</label>
+            <select id="course_id" name="course_id" onchange="this.form.submit()">
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if course and course.id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    {% if course %}
+    <div class="card">
+        <h3>Add CO</h3>
+        <form method="POST" class="form-row">
+            <input type="hidden" name="action" value="add">
+            <input type="hidden" name="course_id" value="{{ course.id }}">
+            <div class="form-group">
+                <label for="co_code">CO Code</label>
+                <input type="text" id="co_code" name="co_code" required placeholder="e.g. CO1">
+            </div>
+            <div class="form-group" style="flex:2;">
+                <label for="co_description">Description</label>
+                <input type="text" id="co_description" name="co_description" required placeholder="CO description">
+            </div>
+            <div class="form-group" style="flex:0;">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Add CO</button>
+            </div>
+        </form>
+    </div>
+    <div class="card">
+        <h3>Course Outcomes</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for co in cos %}
+                    <tr>
+                        <form method="POST">
+                            <input type="hidden" name="action" value="edit">
+                            <input type="hidden" name="course_id" value="{{ course.id }}">
+                            <input type="hidden" name="co_id" value="{{ co.id }}">
+                            <td><input type="text" name="co_code" value="{{ co.code }}" style="width:80px;"></td>
+                            <td><input type="text" name="co_description" value="{{ co.description }}" style="width:100%;"></td>
+                            <td>
+                                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                <button type="submit" form="del-co-{{ co.id }}" class="btn btn-sm btn-error" onclick="return confirm('Delete this CO?');">Delete</button>
+                            </td>
+                        </form>
+                    </tr>
+                    <form id="del-co-{{ co.id }}" method="POST" style="display:none;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="course_id" value="{{ course.id }}">
+                        <input type="hidden" name="co_id" value="{{ co.id }}">
+                    </form>
+                    {% else %}
+                    <tr><td colspan="3">No COs yet. Add one above.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <p>No courses found. <a href="{{ url_for('course_management') }}">Add a course first</a>.</p>
+    {% endif %}
+</main>
+{% endblock %}

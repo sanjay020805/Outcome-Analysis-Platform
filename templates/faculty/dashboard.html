@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span class="nav-brand"><strong>Outcome Analysis</strong> | Faculty</span>
+    <div class="nav-links">
+        <a href="{{ url_for('faculty_dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('course_management') }}">Course Management</a>
+        <a href="{{ url_for('co_management') }}">CO Management</a>
+        <a href="{{ url_for('co_po_mapping') }}">CO–PO Mapping</a>
+        <a href="{{ url_for('marks_entry') }}">Assessment & Marks</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">Faculty Dashboard</h1>
+    <p class="welcome-text">Welcome, {{ current_user.name }}. Use the navigation menu or quick actions below.</p>
+
+    <section class="kpi-section">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-value">{{ my_courses }}</span>
+                <span class="kpi-label">My Courses</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-value">{{ total_cos }}</span>
+                <span class="kpi-label">Total COs</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-value">{{ avg_co_attainment }}%</span>
+                <span class="kpi-label">Avg CO Attainment</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-value">{{ cos_below_target }}</span>
+                <span class="kpi-label">COs Below Target</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick-actions-section card">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="quick-actions-grid">
+            <a href="{{ url_for('course_management') }}" class="quick-action-btn">Add Course</a>
+            <a href="{{ url_for('co_management') }}" class="quick-action-btn">Add CO</a>
+            <a href="{{ url_for('co_po_mapping') }}" class="quick-action-btn">CO–PO Mapping</a>
+            <a href="{{ url_for('marks_entry') }}" class="quick-action-btn">Enter Marks</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">CO-wise Attainment {% if chart_course %}({{ chart_course.code }}){% endif %}</h2>
+        <div class="mini-chart-container">
+            <canvas id="facultyCoChart"></canvas>
+        </div>
+        {% if not co_chart_data and chart_course %}
+        <p class="chart-empty-msg">No attainment data yet. Enter assessment marks to see analytics.</p>
+        {% elif not chart_course %}
+        <p class="chart-empty-msg">No courses assigned. Add a course to see CO attainment.</p>
+        {% endif %}
+    </section>
+</main>
+{% if co_chart_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = {{ co_chart_data | tojson | safe }};
+    if (Object.keys(data).length && document.getElementById('facultyCoChart')) {
+        new Chart(document.getElementById('facultyCoChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'CO Attainment %',
+                    data: Object.values(data),
+                    backgroundColor: 'rgba(5, 150, 105, 0.6)',
+                    borderColor: 'rgba(5, 150, 105, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

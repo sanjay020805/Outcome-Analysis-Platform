@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Analytics - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span><strong>Outcome Analysis</strong> | {% if current_user.role == 'admin' %}Admin{% else %}Faculty{% endif %}</span>
+    <div class="nav-links">
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('faculty_management') }}">Manage Faculty</a>
+        <a href="{{ url_for('department_management') }}">Manage Departments</a>
+        <a href="{{ url_for('po_management') }}">Manage PO</a>
+        {% else %}
+        <a href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('course_management') }}">Courses</a>
+        <a href="{{ url_for('co_management') }}">CO</a>
+        <a href="{{ url_for('co_po_mapping') }}">Mapping</a>
+        <a href="{{ url_for('marks_entry') }}">Marks</a>
+        {% endif %}
+        <a href="{{ url_for('analytics') }}" class="active">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">Analytics</h1>
+    <div class="filter-bar">
+        <form method="GET" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+            {% if current_user.role == 'admin' and departments %}
+            <div>
+                <label for="department_id">Department:</label>
+                <select id="department_id" name="department_id" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    {% for d in departments %}
+                    <option value="{{ d.id }}" {% if request.args.get('department_id')|int == d.id %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div>
+                <label for="course_id">Course:</label>
+                <select id="course_id" name="course_id" onchange="this.form.submit()">
+                    {% for c in courses %}
+                    <option value="{{ c.id }}" {% if course and course.id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+    {% if course %}
+    <div class="card">
+        <h3>CO-wise Attainment (%)</h3>
+        <div class="chart-container">
+            <canvas id="coChart"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <h3>PO-wise Attainment (%)</h3>
+        <div class="chart-container">
+            <canvas id="poChart"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Target vs Achieved (PO)</h3>
+        <div class="chart-container">
+            <canvas id="targetChart"></canvas>
+        </div>
+    </div>
+    {% else %}
+    <p>Select a course to view analytics.</p>
+    {% endif %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% block scripts %}
+{% if course and (co_data or po_data) %}
+<script>
+const coData = {{ co_data | tojson | safe }};
+const poData = {{ po_data | tojson | safe }};
+const targets = {{ targets | tojson | safe }};
+
+if (Object.keys(coData).length) {
+    new Chart(document.getElementById('coChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(coData),
+            datasets: [{
+                label: 'CO Attainment %',
+                data: Object.values(coData),
+                backgroundColor: 'rgba(37, 99, 235, 0.6)',
+                borderColor: 'rgba(37, 99, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+}
+
+if (Object.keys(poData).length) {
+    new Chart(document.getElementById('poChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(poData),
+            datasets: [{
+                label: 'PO Attainment %',
+                data: Object.values(poData),
+                backgroundColor: 'rgba(5, 150, 105, 0.6)',
+                borderColor: 'rgba(5, 150, 105, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+}
+
+if (Object.keys(poData).length || Object.keys(targets).length) {
+    const labels = [...new Set([...Object.keys(poData), ...Object.keys(targets)])];
+    new Chart(document.getElementById('targetChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Achieved %',
+                    data: labels.map(l => poData[l] || 0),
+                    backgroundColor: 'rgba(37, 99, 235, 0.6)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'Target %',
+                    data: labels.map(l => targets[l] || 0),
+                    backgroundColor: 'rgba(217, 119, 6, 0.6)',
+                    borderColor: 'rgba(217, 119, 6, 1)',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+}
+</script>
+{% endif %}
+{% endblock %}
+{% endblock %}

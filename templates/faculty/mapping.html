@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}CO-PO Mapping - Outcome Analysis Platform{% endblock %}
+{% block content %}
+<nav class="nav">
+    <span><strong>Outcome Analysis</strong> | Faculty</span>
+    <div class="nav-links">
+        <a href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('course_management') }}">Course Management</a>
+        <a href="{{ url_for('co_management') }}">CO Management</a>
+        <a href="{{ url_for('co_po_mapping') }}" class="active">CO–PO Mapping</a>
+        <a href="{{ url_for('marks_entry') }}">Assessment & Marks</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+<main class="main">
+    <h1 class="page-title">CO–PO Mapping</h1>
+    <div class="filter-bar">
+        <form method="GET" style="display:flex;gap:0.5rem;align-items:center;">
+            <label for="course_id">Select Course:</label>
+            <select id="course_id" name="course_id" onchange="this.form.submit()">
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if course and course.id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    {% if course and cos and pos %}
+    <p class="card" style="margin-bottom:1rem;">Mapping levels: 1 = Low, 2 = Medium, 3 = High</p>
+    <form method="POST" class="card">
+        <input type="hidden" name="course_id" value="{{ course.id }}">
+        <div class="table-wrap">
+            <table class="mapping-table">
+                <thead>
+                    <tr>
+                        <th>CO / PO</th>
+                        {% for po in pos %}
+                        <th>{{ po.code }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for co in cos %}
+                    <tr>
+                        <td><strong>{{ co.code }}</strong></td>
+                        {% for po in pos %}
+                        <td>
+                            <input type="number" name="map_{{ co.id }}_{{ po.id }}" min="0" max="3" 
+                                   value="{{ mappings.get((co.id, po.id), 0) }}" placeholder="0">
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Save Mapping</button>
+    </form>
+    {% elif course %}
+    <p>Add COs and POs first. COs are managed in <a href="{{ url_for('co_management') }}">CO Management</a>. POs are added by Admin.</p>
+    {% else %}
+    <p>No courses found. <a href="{{ url_for('course_management') }}">Add a course first</a>.</p>
+    {% endif %}
+</main>
+{% endblock %}
